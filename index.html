@@ -1183,9 +1183,19 @@ async function loadCityData(cityName) {
   state.roadFeatures = [];
 
   const slugs = CITY_DATA_SLUGS[key] || [key.toLowerCase().replace(/[^a-z0-9]+/g, '_')];
-  const candidatesFlood = slugs.flatMap(s => [`data/${s}_mancha_inundacion.geojson`, `${s}_mancha_inundacion.geojson`]);
-  const candidatesRoads = slugs.flatMap(s => [`data/${s}_vias_expuestas.geojson`, `${s}_vias_expuestas.geojson`]);
-
+  const candidatesFlood = slugs.flatMap(s => [
+    `data/${s}_mancha_inundacion_2023.geojson`,
+    `data/${s}_mancha_inundacion.geojson`,
+    `${s}_mancha_inundacion_2023.geojson`,
+    `${s}_mancha_inundacion.geojson`
+  ]);
+  const candidatesRoads = slugs.flatMap(s => [
+    `data/${s}_vias_expuestas_2023.geojson`,
+    `data/${s}_vias_expuestas.geojson`,
+    `${s}_vias_expuestas_2023.geojson`,
+    `${s}_vias_expuestas.geojson`
+  ]);
+  
   for (const path of candidatesFlood) {
     try {
       const r = await fetch(path);
