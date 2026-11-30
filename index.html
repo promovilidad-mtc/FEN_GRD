@@ -582,7 +582,7 @@
         </div>
         <div class="card-box live-feed" id="recordsList">
           <div style="font-size:10px; color:var(--muted); text-align:center; padding:6px 0;">
-            Sin incidencias registradas aún. Usa <b>"Marcar punto afectado en mapa"</b> para alimentar este panel y el Reporte FEN.
+            Sin incidencias registradas aún. Usa <b>"Registrar punto (Formulario)"</b> para alimentar este panel y el Reporte FEN.
           </div>
         </div>
       </div>
@@ -712,21 +712,21 @@
     <div id="prepRightBanner" class="card-box hidden" style="border-left:3.5px solid var(--blue); background:#f8fafc;">
       <strong style="color:var(--navy); font-size:11.5px; display:block; margin-bottom:3px;"><i class="fa-solid fa-shield-halved"></i> Enfoque Preventivo (Asistencia Técnica)</strong>
       <p style="font-size:10.5px; color:#475569; line-height:1.4; margin-bottom:7px;">Evaluación territorial de exposición vial e infraestructura crítica urbana (UN-SPIDER + SICCEP + BID) para planificación municipal.</p>
-      <button type="button" class="btn-action" style="padding:6px 8px; font-size:11px;" onclick="document.getElementById('modalFicha').classList.add('open')">
+      <button type="button" class="btn-action" style="padding:6px 8px; font-size:11px;" onclick="openFichaModal()">
         <i class="fa-solid fa-file-pdf"></i> Abrir Ficha Técnica Completa
       </button>
     </div>
 
     <!-- KPIs Territoriales -->
     <div>
-      <div class="sec-title"><span class="left"><i class="fa-solid fa-chart-pie"></i> Exposición Territorial (<span id="kpiCityLabel">Tumbes</span>)</span></div>
+      <div class="sec-title"><span class="left"><i class="fa-solid fa-chart-pie"></i> Exposición Territorial (<span id="kpiCityLabel">TUMBES</span>)</span></div>
       <div class="kpi-grid">
         <div class="kpi-card">
-          <strong id="kpiTotalKm">32.96 km</strong>
+          <strong id="kpiTotalKm">— km</strong>
           <span>Vías expuestas (<span id="kpiSegments">—</span> tramos)</span>
         </div>
         <div class="kpi-card alert">
-          <strong id="kpiCriticalKm">0.55 km</strong>
+          <strong id="kpiCriticalKm">— km</strong>
           <span>Prioridad 1 · Eje troncal</span>
         </div>
         <div class="kpi-card">
@@ -735,7 +735,7 @@
         </div>
         <div class="kpi-card">
           <strong id="kpiReports">0</strong>
-          <span>Incidencias registradas</span>
+          <span>Incidencias en ciudad</span>
         </div>
       </div>
     </div>
@@ -841,7 +841,7 @@
       <b>Precisión Técnica:</b> El 100% de las vías contabilizadas se encuentran dentro de la huella de inundación detectada (exposición espacial). La clasificación distingue su prioridad funcional en la red urbana. Orientan la priorización municipal, pero <b>no constituyen una evaluación oficial de riesgo</b> ni reemplazan estudios hidráulicos de detalle.
     </div>
 
-    <div class="sec-title"><span class="left">1. Vías Expuestas por Jerarquía Funcional — Caso Tumbes (Marzo 2023 · EPSG:32717)</span></div>
+    <div class="sec-title"><span class="left" id="fichaTablaTitle">1. Vías Expuestas por Jerarquía Funcional — Ciudad Activa</span></div>
     <table class="ficha-table">
       <thead>
         <tr>
@@ -851,21 +851,15 @@
           <th>Participación</th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td>Vía Troncal (<code>trunk</code>)</td><td><b>Prioridad 1 · Muy Alto:</b> Eje estructurante (riesgo de aislamiento)</td><td><b>0.55 km</b> (551.2 m)</td><td>1.67%</td></tr>
-        <tr><td>Vía Secundaria (<code>secondary</code>)</td><td><b>Prioridad 2 · Alto:</b> Colectora (conectividad interzonal)</td><td><b>0.12 km</b> (124.8 m)</td><td>0.38%</td></tr>
-        <tr><td>Vía Terciaria (<code>tertiary</code>)</td><td><b>Prioridad 2 · Alto:</b> Alimentadora de transporte</td><td><b>0.41 km</b> (411.0 m)</td><td>1.25%</td></tr>
-        <tr><td>Vía Residencial / Local</td><td><b>Prioridad 3 · Medio:</b> Afectación barrial directa</td><td><b>31.88 km</b> (31,875.6 m)</td><td>96.70%</td></tr>
-        <tr style="background:#f8fafc;"><td><b>TOTAL RED VIAL EXPUESTA</b></td><td><b>Ámbito urbano SICCEP Tumbes</b></td><td><b>32.96 km (32,962.6 m)</b></td><td><b>100.00%</b></td></tr>
-      </tbody>
+      <tbody id="fichaTablaBody"></tbody>
     </table>
 
     <div class="sec-title"><span class="left">2. Ficha de Registro de Asistencia Técnica Municipal</span></div>
     <table class="ficha-table">
-      <tr><th style="width:32%;">Ciudad / Municipalidad</th><td>Tumbes — Municipalidad Provincial de Tumbes (MPT)</td></tr>
+      <tr><th style="width:32%;">Ciudad / Ámbito</th><td id="fichaCiudadNombre">TUMBES — Ámbito urbano SICCEP</td></tr>
       <tr><th>Responsable Técnico</th><td>Dirección de Fortalecimiento y Planificación de la Movilidad (DFPM) – PROMOVILIDAD</td></tr>
       <tr><th>Metodología Aplicada</th><td><b>RadarMov-GRD</b> (Sentinel-1 GRD UN-SPIDER + Cartografía Oficial SICCEP + Screening BID)</td></tr>
-      <tr><th>Actividad Desarrollada</th><td>Diagnóstico satelital, demostración en visor territorial y taller de validación municipal</td></tr>
+      <tr><th>Actividad Desarrollada</th><td>Diagnóstico satelital, demostración en visor territorial y validación municipal</td></tr>
       <tr><th>Criterios de Réplica</th><td>Alertas de peligro, exposición de corredores, antecedentes de corte vial, data disponible y brecha técnica</td></tr>
     </table>
   </div>
@@ -910,6 +904,17 @@ window.toggleGroupCheckboxes = function(btn, checkedState) {
 
 const SICCEP_URL = 'https://portalgis.vivienda.gob.pe/servergis/rest/services/DGPRVU/Sistema_de_Ciudades_SICCEP/MapServer/17';
 const MVCS_REST_ROOT = 'https://portalgis.vivienda.gob.pe/servergis/rest/services/';
+
+// Prefijos de archivos GeoJSON disponibles en data/ por ciudad
+const CITY_DATA_SLUGS = {
+  'TUMBES': ['tumbes'],
+  'PIURA': ['piura'],
+  'SULLANA': ['sullana'],
+  'TALARA': ['talara'],
+  'CHICLAYO-LAMBAYEQUE': ['chiclayo_lambayeque', 'chiclayo'],
+  'CHICLAYO': ['chiclayo_lambayeque', 'chiclayo'],
+  'TRUJILLO': ['trujillo']
+};
 
 const RISK_CONFIG = {
   trunk:        { label: 'Prioridad 1 · Eje Troncal', desc: 'Arteria estructurante (riesgo de aislamiento urbano)', color: '#dc2626', weight: 4.5, grd: 'muy_alto' },
@@ -1013,6 +1018,7 @@ const siccepLayer = L.geoJSON(null, {
 }).addTo(map);
 
 let state = {
+  activeCity: 'TUMBES',
   floodFeatures: [],
   roadFeatures: [],
   municipalRecords: []
@@ -1142,17 +1148,20 @@ document.getElementById('btnTlPlay').addEventListener('click', () => {
   }, 1100);
 });
 
-// 6. Consultar SICCEP + cargar capas base de data/
+// 6. Consultar SICCEP + cargar capas base de data/ para la ciudad seleccionada
 async function loadSiccepCity(cityName) {
   siccepLayer.clearLayers();
   document.getElementById('kpiCityLabel').textContent = cityName;
   setStatus(`Consultando ámbito urbano SICCEP para ${cityName}...`);
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
     const where = `nombconp = '${cityName.replace(/'/g, "''")}'`;
     const url = `${SICCEP_URL}/query?` + new URLSearchParams({
       f: 'geojson', where, outFields: '*', outSR: '4326', returnGeometry: 'true'
     });
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
     const data = await res.json();
     if (data.features && data.features.length > 0) {
       siccepLayer.addData(data);
@@ -1164,10 +1173,18 @@ async function loadSiccepCity(cityName) {
   }
 }
 
-async function initTumbesPilot() {
-  await loadSiccepCity('TUMBES');
-  const candidatesFlood = ['data/tumbes_mancha_inundacion.geojson', 'tumbes_mancha_inundacion.geojson'];
-  const candidatesRoads = ['data/tumbes_vias_expuestas.geojson', 'tumbes_vias_expuestas.geojson'];
+async function loadCityData(cityName) {
+  const key = (cityName || 'TUMBES').trim().toUpperCase();
+  state.activeCity = key;
+
+  await loadSiccepCity(key);
+
+  state.floodFeatures = [];
+  state.roadFeatures = [];
+
+  const slugs = CITY_DATA_SLUGS[key] || [key.toLowerCase().replace(/[^a-z0-9]+/g, '_')];
+  const candidatesFlood = slugs.flatMap(s => [`data/${s}_mancha_inundacion.geojson`, `${s}_mancha_inundacion.geojson`]);
+  const candidatesRoads = slugs.flatMap(s => [`data/${s}_vias_expuestas.geojson`, `${s}_vias_expuestas.geojson`]);
 
   for (const path of candidatesFlood) {
     try {
@@ -1181,12 +1198,27 @@ async function initTumbesPilot() {
       if (r.ok) { state.roadFeatures = (await r.json()).features || []; break; }
     } catch (e) {}
   }
+
   refreshDashboard();
-  if (state.floodFeatures.length || state.roadFeatures.length) {
-    setStatus(`Capas base cargadas (${state.roadFeatures.length} tramos viales expuestos).`);
-  } else {
-    setStatus('Ámbito Tumbes cargado.');
+
+  // Si SICCEP no devolvió geometría (p. ej. timeout), encuadrar la huella o vías cargadas
+  if (!siccepLayer.getBounds().isValid()) {
+    const allFeatures = [...state.floodFeatures, ...state.roadFeatures];
+    if (allFeatures.length > 0) {
+      const tempBounds = L.geoJSON({ type: 'FeatureCollection', features: allFeatures }).getBounds();
+      if (tempBounds.isValid()) map.fitBounds(tempBounds.pad(0.08));
+    }
   }
+
+  if (state.floodFeatures.length || state.roadFeatures.length) {
+    setStatus(`${key}: capas cargadas (${state.roadFeatures.length} tramos viales expuestos).`);
+  } else {
+    setStatus(`Ámbito ${key} cargado (sin capas locales de inundación aún).`);
+  }
+}
+
+async function initTumbesPilot() {
+  await loadCityData('TUMBES');
 }
 
 // 7. Sincronizar desplegable de Ciudades en Alerta y tarjetas resumen
@@ -1225,7 +1257,9 @@ function updateStatusTrio() {
 window.selectCityFromAlert = function(cityCode) {
   document.querySelectorAll('.fen-city-row').forEach(r => r.classList.remove('active-city'));
   const row = document.getElementById('row-' + cityCode);
-  if (row) row.classList.add('active-city'); const fLink = document.getElementById('btnOpenFormLink'); if (fLink) fLink.href = 'reporte.html';
+  if (row) row.classList.add('active-city');
+  const fLink = document.getElementById('btnOpenFormLink');
+  if (fLink) fLink.href = 'reporte.html';
 
   const sel = document.getElementById('citySelector');
   sel.value = cityCode;
@@ -1253,7 +1287,7 @@ function renderRecordsList() {
 
   if (state.municipalRecords.length === 0) {
     listEl.innerHTML = `<div style="font-size:10px; color:var(--muted); text-align:center; padding:6px 0;">
-      Sin incidencias registradas aún. Usa <b>"Marcar punto afectado en mapa"</b> para alimentar este panel y el Reporte FEN.
+      Sin incidencias registradas aún. Usa <b>"Registrar punto (Formulario)"</b> para alimentar este panel y el Reporte FEN.
     </div>`;
     return;
   }
@@ -1318,6 +1352,9 @@ function refreshDashboard() {
   roadsGroup.clearLayers();
   updateStatusTrio();
 
+  const activeKey = (state.activeCity || document.getElementById('citySelector').value || 'TUMBES').toUpperCase();
+  const activeBaseToken = activeKey.split('-')[0];
+
   let totalAreaHa = 0;
   if (state.floodFeatures.length > 0) {
     const fc = { type: 'FeatureCollection', features: state.floodFeatures };
@@ -1360,9 +1397,13 @@ function refreshDashboard() {
     }).addTo(roadsGroup);
   }
 
-  state.municipalRecords.forEach(r => {
-    if (r.tipo === 'Tránsito interrumpido total') grdCounts.muy_alto += 1;
-    else if (r.tipo === 'Vía anegada (tránsito lento)') grdCounts.alto += 1;
+  const cityRecords = state.municipalRecords.filter(r =>
+    String(r.ciudad || '').toUpperCase().includes(activeBaseToken)
+  );
+
+  cityRecords.forEach(r => {
+    if (r.tipo === 'Intransitable' || r.tipo === 'Tránsito interrumpido total') grdCounts.muy_alto += 1;
+    else if (r.tipo === 'Restringida' || r.tipo === 'Vía anegada (tránsito lento)') grdCounts.alto += 1;
     else grdCounts.medio += 0.5;
   });
 
@@ -1382,7 +1423,7 @@ function refreshDashboard() {
   document.getElementById('kpiTotalKm').textContent = `${totalKm.toFixed(2)} km`;
   document.getElementById('kpiSegments').textContent = state.roadFeatures.length;
   document.getElementById('kpiCriticalKm').textContent = `${criticalKm.toFixed(2)} km`;
-  document.getElementById('kpiReports').textContent = state.municipalRecords.length;
+  document.getElementById('kpiReports').textContent = cityRecords.length;
 
   const barsCont = document.getElementById('barsContainer');
   const sorted = Object.entries(byType).sort((a, b) => b[1] - a[1]);
@@ -1436,7 +1477,7 @@ map.on(L.Draw.Event.CREATED, e => {
   setStatus(`Zona anegada agregada (${areaHa} ha).`);
 });
 
-// 11. Registrar incidencia en vivo
+// 11. Registrar incidencia en vivo (si se habilita botón directo en mapa)
 let reportMode = false;
 const btnReport = document.getElementById('btnReportPoint');
 
@@ -1499,7 +1540,7 @@ map.on('click', e => {
 
     map.closePopup();
     reportMode = false;
-    btnReport.classList.remove('active');
+    if (btnReport) btnReport.classList.remove('active');
     map.getContainer().style.cursor = '';
     renderRecordsList();
     refreshDashboard();
@@ -1538,6 +1579,35 @@ document.getElementById('btnSitrep').addEventListener('click', () => {
 
   document.getElementById('modalSitrep').classList.add('open');
 });
+
+// Modal 2: Ficha Técnica dinámica según ciudad activa
+window.openFichaModal = function() {
+  const city = (state.activeCity || 'TUMBES').toUpperCase();
+  document.getElementById('fichaTablaTitle').textContent = `1. Vías Expuestas por Jerarquía Funcional — ${city} (EPSG:32717)`;
+  document.getElementById('fichaCiudadNombre').textContent = `${city} — Ámbito urbano SICCEP`;
+
+  const tbody = document.getElementById('fichaTablaBody');
+  if (state.roadFeatures.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay capa vial preprocesada cargada para ${city}.</td></tr>`;
+  } else {
+    let totalKm = 0;
+    const byType = {};
+    state.roadFeatures.forEach(feat => {
+      const p = feat.properties || {};
+      const t = String(p.tipo_via || p.highway || 'unclassified').toLowerCase();
+      const km = p.longitud_m ? (Number(p.longitud_m) / 1000) : turf.length(feat, { units: 'kilometers' });
+      totalKm += km;
+      byType[t] = (byType[t] || 0) + km;
+    });
+    const rowsHtml = Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, km]) => {
+      const cfg = RISK_CONFIG[t] || RISK_CONFIG.unclassified;
+      const pct = totalKm > 0 ? ((km / totalKm) * 100).toFixed(2) : '0.00';
+      return `<tr><td><code>${t}</code></td><td><b>${cfg.label}:</b> ${cfg.desc}</td><td><b>${km.toFixed(2)} km</b> (${(km * 1000).toFixed(1)} m)</td><td>${pct}%</td></tr>`;
+    }).join('');
+    tbody.innerHTML = rowsHtml + `<tr style="background:#f8fafc;"><td><b>TOTAL RED VIAL EXPUESTA</b></td><td><b>Ámbito urbano SICCEP ${city}</b></td><td><b>${totalKm.toFixed(2)} km (${(totalKm * 1000).toFixed(1)} m)</b></td><td><b>100.00%</b></td></tr>`;
+  }
+  document.getElementById('modalFicha').classList.add('open');
+};
 
 // 13. Carga de GeoPackage (.gpkg) y GeoJSON (.geojson)
 async function readGeoPackageFile(file) {
@@ -1726,15 +1796,11 @@ document.getElementById('citySelector').addEventListener('change', e => {
   const city = e.target.value;
   document.querySelectorAll('.fen-city-row').forEach(r => r.classList.remove('active-city'));
   const row = document.getElementById('row-' + city);
-  if (row) row.classList.add('active-city'); const fLink = document.getElementById('btnOpenFormLink'); if (fLink) fLink.href = 'reporte.html';
+  if (row) row.classList.add('active-city');
+  const fLink = document.getElementById('btnOpenFormLink');
+  if (fLink) fLink.href = 'reporte.html';
 
-  if (city === 'TUMBES') initTumbesPilot();
-  else {
-    state.floodFeatures = [];
-    state.roadFeatures = [];
-    refreshDashboard();
-    loadSiccepCity(city);
-  }
+  loadCityData(city);
 });
 
 // Cambio funcional entre Modo Monitoreo FEN y Modo Preparación GRD
@@ -1759,13 +1825,12 @@ document.getElementById('modePrepBtn').addEventListener('click', () => {
   setStatus('Modo Preparación GRD activo.');
 });
 
-document.getElementById('btnFicha').addEventListener('click', () => document.getElementById('modalFicha').classList.add('open'));
+document.getElementById('btnFicha').addEventListener('click', () => openFichaModal());
 window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
 
 function setStatus(msg) { document.getElementById('statusBox').textContent = msg; }
 
-
-const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRIw-IV8Tlxe9wxbmUPMVcAbMfJFVoBgTzVDNoUWHcFB7Keicdwi35Q1a9QI8e9gCbWFgOV4P3GoWr9/pub?gid=0&single=true&output=csv"; // Enlace CSV publicado de Google Sheet
+const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRIw-IV8Tlxe9wxbmUPMVcAbMfJFVoBgTzVDNoUWHcFB7Keicdwi35Q1a9QI8e9gCbWFgOV4P3GoWr9/pub?gid=0&single=true&output=csv";
 
 function parseCsvRows(csvText) {
   const rows = [];
@@ -1783,12 +1848,10 @@ function parseCsvRows(csvText) {
   return rows;
 }
 
-
 function normalizeCoord(val) {
   if (typeof val === 'number') return val;
   let s = String(val || '').trim();
   if (!s) return NaN;
-  // Si tiene más de un punto (formato miles como -3.566.500), deja solo el primer punto
   const parts = s.split('.');
   if (parts.length > 2) {
     s = parts[0] + '.' + parts.slice(1).join('');
@@ -1847,7 +1910,6 @@ function addIncidentToMap(item, isExternal = false) {
 }
 
 async function loadFormIncidents() {
-  // Limpiar puntos previos de form/sheet antes de recargar para no duplicar
   state.municipalRecords
     .filter(r => r.kind === 'point' && r.fromForm)
     .forEach(r => pointsGroup.removeLayer(r.layer));
@@ -1855,7 +1917,6 @@ async function loadFormIncidents() {
 
   const seenKeys = new Set();
 
-  // 1. Cargar reportes guardados localmente desde reporte.html
   try {
     const localItems = JSON.parse(localStorage.getItem('radarmov_fen_reports') || '[]');
     localItems.forEach(it => {
@@ -1867,7 +1928,6 @@ async function loadFormIncidents() {
     });
   } catch (e) {}
 
-  // 2. Cargar reportes en vivo desde Google Sheets (CSV publicado)
   if (GOOGLE_SHEET_CSV_URL) {
     try {
       const sep = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?';
@@ -1903,7 +1963,7 @@ window.syncFromSheetNow = function() {
 };
 
 // Arranque
-initTumbesPilot();
+loadCityData('TUMBES');
 loadFormIncidents();
 </script>
 </body>
