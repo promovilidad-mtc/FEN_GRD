@@ -1039,13 +1039,22 @@ const CITY_MAP = {
   'trujillo': 'TRUJILLO'
 };
 
-document.getElementById('quickSearchInput').addEventListener('change', e => {
+const quickSearchEl = document.getElementById('quickSearchInput');
+
+// Al hacer clic o enfocar el buscador, limpia el texto previo para desplegar todas las ciudades
+quickSearchEl.addEventListener('focus', () => {
+  quickSearchEl.value = '';
+});
+
+quickSearchEl.addEventListener('change', e => {
   const q = e.target.value.trim().toLowerCase();
   if (!q) return;
 
   for (const [key, code] of Object.entries(CITY_MAP)) {
     if (q.includes(key)) {
       selectCityFromAlert(code);
+      quickSearchEl.value = '';
+      quickSearchEl.blur();
       return;
     }
   }
@@ -1056,6 +1065,8 @@ document.getElementById('quickSearchInput').addEventListener('change', e => {
   if (foundRec) {
     zoomRecord(foundRec.id);
     setStatus(`Ubicado: ${foundRec.detalle}`);
+    quickSearchEl.value = '';
+    quickSearchEl.blur();
     return;
   }
 
