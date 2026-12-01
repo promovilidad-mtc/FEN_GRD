@@ -161,6 +161,7 @@
       font-size: 8.5px; color: var(--muted); background: #f1f5f9; border: 1px solid #e2e8f0;
       padding: 0.5px 4px; border-radius: 4px; font-weight: 600; white-space: nowrap;
     }
+    .src-tag.actual { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
     .layerline input[type=checkbox] {
       appearance: none; width: 26px; height: 15px; border-radius: 20px; background: #cbd5e1;
       position: relative; flex: none; transition: background 0.15s; cursor: pointer;
@@ -291,6 +292,14 @@
     .st-normal { color: var(--green); background: #ecfdf5; }
     .st-anegada { color: #b45309; background: #fffbeb; }
     .st-cortada { color: var(--red); background: #fef2f2; }
+
+    .episode-pill {
+      font-size: 9px; font-weight: 700; padding: 1.5px 6px; border-radius: 99px;
+      background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; text-transform: none; letter-spacing: 0;
+    }
+    .episode-pill.hist {
+      background: #fef3c7; color: #92400e; border-color: #fcd34d;
+    }
 
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .kpi-card {
@@ -452,12 +461,20 @@
               <input type="checkbox" id="chkPoints" checked>
             </label>
             <label class="layerline">
-              <span class="layer-lbl"><span class="sym-line" style="background:var(--red);"></span>Red vial urbana expuesta <span class="src-tag">OSM / BID</span></span>
+              <span class="layer-lbl"><span class="sym-line" style="background:var(--red);"></span>Vías expuestas · FEN Nov 2026 <span class="src-tag actual">Actual</span></span>
               <input type="checkbox" id="chkRoads" checked>
             </label>
             <label class="layerline">
-              <span class="layer-lbl"><span class="sym-poly" style="background:rgba(11,78,184,0.3); border:1px solid #0b4eb8;"></span>Huella inundable <span class="src-tag">Sentinel-1</span></span>
+              <span class="layer-lbl"><span class="sym-poly" style="background:rgba(11,78,184,0.35); border:1px solid #0b4eb8;"></span>Huella inundable · FEN Nov 2026 <span class="src-tag">Sentinel-1</span></span>
               <input type="checkbox" id="chkFlood" checked>
+            </label>
+            <label class="layerline">
+              <span class="layer-lbl"><span class="sym-line" style="border-top:3px dashed #7c3aed; background:transparent; height:0;"></span>Vías expuestas · Yaku/FEN 2023 <span class="src-tag">Histórico</span></span>
+              <input type="checkbox" id="chkRoads2023">
+            </label>
+            <label class="layerline">
+              <span class="layer-lbl"><span class="sym-poly" style="background:rgba(6,182,212,0.22); border:1.5px dashed #0891b2;"></span>Huella histórica · Yaku/FEN 2023 <span class="src-tag">Histórico</span></span>
+              <input type="checkbox" id="chkFlood2023">
             </label>
             <label class="layerline">
               <span class="layer-lbl"><span class="sym-poly" style="border:2px dashed #092a65; background:transparent;"></span>Ámbito urbano <span class="src-tag">MVCS · SICCEP</span></span>
@@ -612,6 +629,13 @@
         </div>
         <div class="leg-sep"></div>
         <div class="legend-section">
+          <h4>Comparación Multiepisodio (Radar Sentinel-1)</h4>
+          <div class="leg-row"><span class="sym-poly" style="background:rgba(11,78,184,0.35); border:1.5px solid #0b4eb8;"></span> <span><b>FEN Noviembre 2026 (Episodio actual):</b> Trazo continuo y colores de prioridad</span></div>
+          <div class="leg-row"><span class="sym-poly" style="background:rgba(6,182,212,0.22); border:1.5px dashed #0891b2;"></span> <span><b>Ciclón Yaku / FEN Marzo 2023 (Referencia):</b> Trazo discontinuo para análisis de recurrencia</span></div>
+          <div class="leg-row"><span class="sym-line" style="border-top:3px dashed #7c3aed; background:transparent; height:0;"></span> <span><b>Vías históricas 2023:</b> Tramos afectados en episodio previo</span></div>
+        </div>
+        <div class="leg-sep"></div>
+        <div class="legend-section">
           <h4>Redes Viales e Infraestructura</h4>
           <div class="leg-row"><span class="sym-line" style="background:#dc2626;"></span> <span>Red Vial Nacional (MTC)</span></div>
           <div class="leg-row"><span class="sym-line" style="background:#ea580c;"></span> <span>Red Vial Departamental (MVCS / MTC)</span></div>
@@ -676,7 +700,7 @@
           <span>Interrumpido</span>
         </div>
         <div class="trio-card trio-amber">
-          <strong id="cntAnegado">3</strong>
+          <strong id="cntAnegado">4</strong>
           <span>Anegado / Rest.</span>
         </div>
         <div class="trio-card trio-green">
@@ -723,7 +747,10 @@
 
     <!-- KPIs Territoriales -->
     <div>
-      <div class="sec-title"><span class="left"><i class="fa-solid fa-chart-pie"></i> Exposición Territorial (<span id="kpiCityLabel">TUMBES</span>)</span></div>
+      <div class="sec-title">
+        <span class="left"><i class="fa-solid fa-chart-pie"></i> Exposición Territorial (<span id="kpiCityLabel">TUMBES</span>)</span>
+        <span class="episode-pill" id="kpiEpisodeTag">FEN Nov 2026</span>
+      </div>
       <div class="kpi-grid">
         <div class="kpi-card">
           <strong id="kpiTotalKm">— km</strong>
@@ -1016,6 +1043,8 @@ map.on('moveend', () => { if (activeRest.size) refreshRestOverlays(); });
 const pointsGroup = L.layerGroup().addTo(map);
 const roadsGroup = L.layerGroup().addTo(map);
 const floodGroup = L.layerGroup().addTo(map);
+const flood2023Group = L.layerGroup();
+const roads2023Group = L.layerGroup();
 const drawnFloodItems = new L.FeatureGroup().addTo(map);
 const siccepLayer = L.geoJSON(null, {
   style: { color: '#092a65', weight: 2.5, dashArray: '6 4', fillColor: '#092a65', fillOpacity: 0.04 }
@@ -1023,8 +1052,12 @@ const siccepLayer = L.geoJSON(null, {
 
 let state = {
   activeCity: 'TUMBES',
-  floodFeatures: [],
-  roadFeatures: [],
+  activeEpisodeLabel: 'FEN Nov 2026',
+  isHistoricalFallback: false,
+  floodFeatures: [],      // Episodio activo (FEN Nov 2026, o respaldo 2023 si aún no se sube 2026)
+  roadFeatures: [],       // Episodio activo
+  flood2023Features: [],  // Referencia histórica Yaku / FEN 2023
+  road2023Features: [],   // Referencia histórica Yaku / FEN 2023
   municipalRecords: []
 };
 
@@ -1041,7 +1074,6 @@ const CITY_MAP = {
 
 const quickSearchEl = document.getElementById('quickSearchInput');
 
-// Al hacer clic o enfocar el buscador, limpia el texto previo para desplegar todas las ciudades
 quickSearchEl.addEventListener('focus', () => {
   quickSearchEl.value = '';
 });
@@ -1163,7 +1195,7 @@ document.getElementById('btnTlPlay').addEventListener('click', () => {
   }, 1100);
 });
 
-// 6. Consultar SICCEP + cargar capas base de data/ para la ciudad seleccionada
+// 6. Consultar SICCEP + cargar capas base de data/ (FEN Nov 2026 + Referencia Histórica 2023)
 async function loadSiccepCity(cityName) {
   siccepLayer.clearLayers();
   document.getElementById('kpiCityLabel').textContent = cityName;
@@ -1188,6 +1220,16 @@ async function loadSiccepCity(cityName) {
   }
 }
 
+async function fetchFirstGeoJson(paths) {
+  for (const path of paths) {
+    try {
+      const r = await fetch(path);
+      if (r.ok) return (await r.json()).features || [];
+    } catch (e) {}
+  }
+  return [];
+}
+
 async function loadCityData(cityName) {
   const key = (cityName || 'TUMBES').trim().toUpperCase();
   state.activeCity = key;
@@ -1196,32 +1238,47 @@ async function loadCityData(cityName) {
 
   state.floodFeatures = [];
   state.roadFeatures = [];
+  state.flood2023Features = [];
+  state.road2023Features = [];
+  state.isHistoricalFallback = false;
 
   const slugs = CITY_DATA_SLUGS[key] || [key.toLowerCase().replace(/[^a-z0-9]+/g, '_')];
-  const candidatesFlood = slugs.flatMap(s => [
+
+  // 1. Buscar capas del episodio actual: FEN Noviembre 2026
+  const flood2026 = await fetchFirstGeoJson(slugs.flatMap(s => [
+    `data/${s}_mancha_inundacion_nov2026.geojson`,
+    `${s}_mancha_inundacion_nov2026.geojson`
+  ]));
+  const roads2026 = await fetchFirstGeoJson(slugs.flatMap(s => [
+    `data/${s}_vias_expuestas_nov2026.geojson`,
+    `${s}_vias_expuestas_nov2026.geojson`
+  ]));
+
+  // 2. Buscar capas de referencia histórica: Yaku / FEN Marzo 2023
+  state.flood2023Features = await fetchFirstGeoJson(slugs.flatMap(s => [
     `data/${s}_mancha_inundacion_2023.geojson`,
     `data/${s}_mancha_inundacion.geojson`,
     `${s}_mancha_inundacion_2023.geojson`,
     `${s}_mancha_inundacion.geojson`
-  ]);
-  const candidatesRoads = slugs.flatMap(s => [
+  ]));
+  state.road2023Features = await fetchFirstGeoJson(slugs.flatMap(s => [
     `data/${s}_vias_expuestas_2023.geojson`,
     `data/${s}_vias_expuestas.geojson`,
     `${s}_vias_expuestas_2023.geojson`,
     `${s}_vias_expuestas.geojson`
-  ]);
-  
-  for (const path of candidatesFlood) {
-    try {
-      const r = await fetch(path);
-      if (r.ok) { state.floodFeatures = (await r.json()).features || []; break; }
-    } catch (e) {}
-  }
-  for (const path of candidatesRoads) {
-    try {
-      const r = await fetch(path);
-      if (r.ok) { state.roadFeatures = (await r.json()).features || []; break; }
-    } catch (e) {}
+  ]));
+
+  // Si existe Nov 2026 se muestra como capa principal; si aún no existe para esa ciudad, usa 2023 como respaldo visible
+  if (flood2026.length > 0 || roads2026.length > 0) {
+    state.floodFeatures = flood2026;
+    state.roadFeatures = roads2026;
+    state.activeEpisodeLabel = 'FEN Nov 2026';
+    state.isHistoricalFallback = false;
+  } else {
+    state.floodFeatures = state.flood2023Features;
+    state.roadFeatures = state.road2023Features;
+    state.activeEpisodeLabel = 'Ref. 2023';
+    state.isHistoricalFallback = true;
   }
 
   refreshDashboard();
@@ -1236,7 +1293,7 @@ async function loadCityData(cityName) {
   }
 
   if (state.floodFeatures.length || state.roadFeatures.length) {
-    setStatus(`${key}: capas cargadas (${state.roadFeatures.length} tramos viales expuestos).`);
+    setStatus(`${key} (${state.activeEpisodeLabel}): ${state.roadFeatures.length} tramos viales expuestos.`);
   } else {
     setStatus(`Ámbito ${key} cargado (sin capas locales de inundación aún).`);
   }
@@ -1375,18 +1432,44 @@ document.getElementById('btnClearAll').addEventListener('click', () => {
 function refreshDashboard() {
   floodGroup.clearLayers();
   roadsGroup.clearLayers();
+  flood2023Group.clearLayers();
+  roads2023Group.clearLayers();
   updateStatusTrio();
 
   const activeKey = (state.activeCity || document.getElementById('citySelector').value || 'TUMBES').toUpperCase();
   const activeBaseToken = activeKey.split('-')[0];
 
+  const epTag = document.getElementById('kpiEpisodeTag');
+  if (epTag) {
+    epTag.textContent = state.activeEpisodeLabel || 'FEN Nov 2026';
+    epTag.classList.toggle('hist', Boolean(state.isHistoricalFallback));
+  }
+
   let totalAreaHa = 0;
   if (state.floodFeatures.length > 0) {
     const fc = { type: 'FeatureCollection', features: state.floodFeatures };
     L.geoJSON(fc, {
-      style: { color: '#0b4eb8', weight: 1, fillColor: '#0b4eb8', fillOpacity: 0.32 }
-    }).addTo(floodGroup);
+      style: { color: '#0b4eb8', weight: 1, fillColor: '#0b4eb8', fillOpacity: 0.34 }
+    }).bindPopup(`<b>Huella inundable · ${state.activeEpisodeLabel}</b><br>Ciudad: ${activeKey}`).addTo(floodGroup);
     try { totalAreaHa = turf.area(fc) / 10000; } catch (e) {}
+  }
+
+  // Pintar capas históricas Yaku / FEN 2023 en sus grupos independientes (si el usuario activa sus switches)
+  if (state.flood2023Features.length > 0) {
+    L.geoJSON({ type: 'FeatureCollection', features: state.flood2023Features }, {
+      style: { color: '#0891b2', weight: 1.5, dashArray: '5 4', fillColor: '#06b6d4', fillOpacity: 0.20 }
+    }).bindPopup(`<b>Huella histórica · Yaku / FEN Marzo 2023</b><br>Ciudad: ${activeKey}`).addTo(flood2023Group);
+  }
+
+  if (state.road2023Features.length > 0) {
+    L.geoJSON({ type: 'FeatureCollection', features: state.road2023Features }, {
+      style: { color: '#7c3aed', weight: 2.5, dashArray: '6 4', opacity: 0.85 },
+      onEachFeature: (feat, layer) => {
+        const p = feat.properties || {};
+        const name = Array.isArray(p.name) ? p.name.join(' / ') : (p.name || 'Tramo vial');
+        layer.bindPopup(`<b>${name}</b><br>Antecedente histórico: Yaku / FEN 2023<br>Longitud: ${p.longitud_m || '—'} m`);
+      }
+    }).addTo(roads2023Group);
   }
 
   drawnFloodItems.eachLayer(layer => {
@@ -1417,7 +1500,7 @@ function refreshDashboard() {
         grdCounts[cfg.grd] = (grdCounts[cfg.grd] || 0) + km;
 
         const name = Array.isArray(p.name) ? p.name.join(' / ') : (p.name || 'Tramo vial expuesto');
-        layer.bindPopup(`<b>${name}</b><br>${cfg.label}<br>Longitud expuesta: ${(km * 1000).toFixed(1)} m`);
+        layer.bindPopup(`<b>${name}</b><br>${cfg.label} (${state.activeEpisodeLabel})<br>Longitud expuesta: ${(km * 1000).toFixed(1)} m`);
       }
     }).addTo(roadsGroup);
   }
@@ -1608,7 +1691,7 @@ document.getElementById('btnSitrep').addEventListener('click', () => {
 // Modal 2: Ficha Técnica dinámica según ciudad activa
 window.openFichaModal = function() {
   const city = (state.activeCity || 'TUMBES').toUpperCase();
-  document.getElementById('fichaTablaTitle').textContent = `1. Vías Expuestas por Jerarquía Funcional — ${city} (EPSG:32717)`;
+  document.getElementById('fichaTablaTitle').textContent = `1. Vías Expuestas por Jerarquía Funcional — ${city} (${state.activeEpisodeLabel} · EPSG:32717)`;
   document.getElementById('fichaCiudadNombre').textContent = `${city} — Ámbito urbano SICCEP`;
 
   const tbody = document.getElementById('fichaTablaBody');
@@ -1815,6 +1898,8 @@ document.getElementById('chkFlood').addEventListener('change', e => {
   if (e.target.checked) { map.addLayer(floodGroup); map.addLayer(drawnFloodItems); }
   else { map.removeLayer(floodGroup); map.removeLayer(drawnFloodItems); }
 });
+document.getElementById('chkRoads2023').addEventListener('change', e => e.target.checked ? map.addLayer(roads2023Group) : map.removeLayer(roads2023Group));
+document.getElementById('chkFlood2023').addEventListener('change', e => e.target.checked ? map.addLayer(flood2023Group) : map.removeLayer(flood2023Group));
 document.getElementById('chkSiccep').addEventListener('change', e => e.target.checked ? map.addLayer(siccepLayer) : map.removeLayer(siccepLayer));
 
 document.getElementById('citySelector').addEventListener('change', e => {
