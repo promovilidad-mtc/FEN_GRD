@@ -1244,17 +1244,20 @@ async function loadCityData(cityName) {
 
   const slugs = CITY_DATA_SLUGS[key] || [key.toLowerCase().replace(/[^a-z0-9]+/g, '_')];
 
-  // 1. Buscar capas del episodio actual: FEN Noviembre 2026
-  const flood2026 = await fetchFirstGeoJson(slugs.flatMap(s => [
+  // 1. Episodio actual: FEN Noviembre 2026 (busca _2026.geojson y _nov2026.geojson, sin mezclar con 2023)
+  state.floodFeatures = await fetchFirstGeoJson(slugs.flatMap(s => [
+    `data/${s}_mancha_inundacion_2026.geojson`,
     `data/${s}_mancha_inundacion_nov2026.geojson`,
-    `${s}_mancha_inundacion_nov2026.geojson`
+    `${s}_mancha_inundacion_2026.geojson`
   ]));
-  const roads2026 = await fetchFirstGeoJson(slugs.flatMap(s => [
+  state.roadFeatures = await fetchFirstGeoJson(slugs.flatMap(s => [
+    `data/${s}_vias_expuestas_2026.geojson`,
     `data/${s}_vias_expuestas_nov2026.geojson`,
-    `${s}_vias_expuestas_nov2026.geojson`
+    `${s}_vias_expuestas_2026.geojson`
   ]));
+  state.activeEpisodeLabel = 'FEN Nov 2026';
 
-  // 2. Buscar capas de referencia histórica: Yaku / FEN Marzo 2023
+  // 2. Referencia histórica: Yaku / FEN Marzo 2023 (exclusivamente en sus capas discontinuas)
   state.flood2023Features = await fetchFirstGeoJson(slugs.flatMap(s => [
     `data/${s}_mancha_inundacion_2023.geojson`,
     `data/${s}_mancha_inundacion.geojson`,
@@ -1268,24 +1271,14 @@ async function loadCityData(cityName) {
     `${s}_vias_expuestas.geojson`
   ]));
 
-  // Si existe Nov 2026 se muestra como capa principal; si aún no existe para esa ciudad, usa 2023 como respaldo visible
-  if (flood2026.length > 0 || roads2026.length > 0) {
-    state.floodFeatures = flood2026;
-    state.roadFeatures = roads2026;
-    state.activeEpisodeLabel = 'FEN Nov 2026';
-    state.isHistoricalFallback = false;
-  } else {
-    state.floodFeatures = state.flood2023Features;
-    state.roadFeatures = state.road2023Features;
-    state.activeEpisodeLabel = 'Ref. 2023';
-    state.isHistoricalFallback = true;
-  }
-
   refreshDashboard();
 
-  // Si SICCEP no devolvió geometría (p. ej. timeout), encuadrar la huella o vías cargadas
+  // Si SICCEP no devolvió geometría, encuadrar las capas disponibles (2026 o 2023)
   if (!siccepLayer.getBounds().isValid()) {
-    const allFeatures = [...state.floodFeatures, ...state.roadFeatures];
+    const allFeatures = [
+      ...state.floodFeatures, ...state.roadFeatures,
+      ...state.flood2023Features, ...state.road2023Features
+    ];
     if (allFeatures.length > 0) {
       const tempBounds = L.geoJSON({ type: 'FeatureCollection', features: allFeatures }).getBounds();
       if (tempBounds.isValid()) map.fitBounds(tempBounds.pad(0.08));
@@ -1293,7 +1286,9 @@ async function loadCityData(cityName) {
   }
 
   if (state.floodFeatures.length || state.roadFeatures.length) {
-    setStatus(`${key} (${state.activeEpisodeLabel}): ${state.roadFeatures.length} tramos viales expuestos.`);
+    setStatus(`${key} (FEN Nov 2026): ${state.roadFeatures.length} tramos viales expuestos.`);
+  } else if (state.flood2023Features.length || state.road2023Features.length) {
+    setStatus(`${key}: sin capa 2026 aún. Activa "Yaku/FEN 2023" en Capas para ver el antecedente.`);
   } else {
     setStatus(`Ámbito ${key} cargado (sin capas locales de inundación aún).`);
   }
