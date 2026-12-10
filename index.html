@@ -258,7 +258,7 @@
     .enfen-banner {
       background: linear-gradient(120deg, #0f172a 0%, #1e293b 100%);
       color: #f8fafc; border-radius: 9px; padding: 9px 11px; font-size: 11px;
-      border-left: 3.5px solid #f59e0b;
+      border-left: 3.5px solid #dc2626;
     }
     .enfen-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
     .enfen-head strong { color: #fbbf24; font-size: 11px; }
@@ -574,7 +574,7 @@
         <div class="sec-title"><span class="left"><i class="fa-solid fa-tower-broadcast"></i> Registrar Incidencia y Capas</span></div>
         <div class="card-box muni-grid">
           <a href="reporte.html" id="btnOpenFormLink" class="btn-action" style="text-decoration:none;">
-            <i class="fa-solid fa-location-dot"></i> Registrar punto (Formulario)
+            <i class="fa-solid fa-location-dot"></i> Registrar punto / tramo (Formulario)
           </a>
           <button type="button" class="btn-action" id="btnDrawFlood">
             <i class="fa-solid fa-draw-polygon"></i> Delimitar zona anegada
@@ -599,7 +599,7 @@
         </div>
         <div class="card-box live-feed" id="recordsList">
           <div style="font-size:10px; color:var(--muted); text-align:center; padding:6px 0;">
-            Sin incidencias registradas aún. Usa <b>"Registrar punto (Formulario)"</b> para alimentar este panel y el Reporte FEN.
+            Sin incidencias registradas aún. Usa <b>"Registrar punto / tramo (Formulario)"</b> para alimentar este panel y el Reporte FEN.
           </div>
         </div>
       </div>
@@ -615,7 +615,7 @@
     <div id="leftTabLeyenda" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
       <div class="card-box">
         <div class="legend-section">
-          <h4>Incidencias de Movilidad (Puntos)</h4>
+          <h4>Incidencias de Movilidad (Puntos / Tramos)</h4>
           <div class="leg-row"><span class="sym-dot" style="background:#dc2626;"></span> <span><b>Tránsito interrumpido total:</b> Corte de vía o paso cerrado</span></div>
           <div class="leg-row"><span class="sym-dot" style="background:#ea580c;"></span> <span><b>Vía anegada:</b> Tránsito restringido / paso lento</span></div>
           <div class="leg-row"><span class="sym-dot" style="background:#7c3aed;"></span> <span><b>Transporte público:</b> Desvío de ruta o terminal afectado</span></div>
@@ -685,12 +685,12 @@
   <aside class="details">
     <!-- Bloques exclusivos de Modo Monitoreo FEN -->
     <div id="fenRightBlocks" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="enfen-banner">
+      <div class="enfen-banner" id="enfenBannerBox">
         <div class="enfen-head">
-          <strong><i class="fa-solid fa-cloud-showers-heavy"></i> Alerta ENFEN · El Niño Costero</strong>
-          <a href="https://enfen.imarpe.gob.pe/" target="_blank" rel="noopener">Com. 13 Nov ↗</a>
+          <strong id="enfenTitle"><i class="fa-solid fa-cloud-showers-heavy"></i> Alerta ENFEN · El Niño Costero</strong>
+          <a id="enfenLink" href="https://enfen.imarpe.gob.pe/" target="_blank" rel="noopener">Com. 01 Dic ↗</a>
         </div>
-        <p>Magnitud extraordinaria prevista hasta <b>febrero 2027</b>. Lluvias fuertes a extremas en costa norte.</p>
+        <p id="enfenSummary">Continúa estado de <b>Alerta de El Niño Costero</b> (magnitud extraordinaria hasta feb. 2027). Lluvias intensas en costa norte.</p>
       </div>
 
       <!-- 3 Tarjetas de resumen rápido -->
@@ -820,9 +820,9 @@
 
     <div class="disclaimer-box" style="margin-top:0;">
       <b>Marco Climático y Normativo (ENFEN / SENAMHI / SUTRAN / MOF-LOF PROMOVILIDAD):</b><br>
-- <b>Contexto ENFEN (Com. 13 Nov):</b> El Niño costero se mantendría con magnitud extraordinaria hasta febrero 2027.<br>
-- <b>Alertas SENAMHI:</b> Pronósticos de lluvias moderadas a extremas en costa norte (Piura con acumulados de 117.6 mm y El Chira 103.0 mm).<br>
-- <b>Competencia PROMOVILIDAD:</b> Monitoreo de transitabilidad en vías urbanas y transporte público en ciudades SICCEP, articulado con alertas de Red Vial Nacional (SUTRAN).
+      • <b>Contexto ENFEN (Com. 01 Dic 2026):</b> Continúa el estado de Alerta de El Niño Costero con magnitud extraordinaria hasta febrero 2027.<br>
+      • <b>Alertas SENAMHI:</b> Pronósticos de lluvias moderadas a extremas en costa norte (Piura con acumulados de 117.6 mm y El Chira 103.0 mm).<br>
+      • <b>Competencia PROMOVILIDAD:</b> Monitoreo de transitabilidad en vías urbanas y transporte público en ciudades SICCEP, articulado con alertas de Red Vial Nacional (SUTRAN).
     </div>
 
     <div class="sec-title"><span class="left">1. Matriz de Situación por Ciudad (Clima SENAMHI · Transitabilidad · Exposición)</span></div>
@@ -1394,7 +1394,7 @@ function renderRecordsList() {
 
   if (state.municipalRecords.length === 0) {
     listEl.innerHTML = `<div style="font-size:10px; color:var(--muted); text-align:center; padding:6px 0;">
-      Sin incidencias registradas aún. Usa <b>"Registrar punto (Formulario)"</b> para alimentar este panel y el Reporte FEN.
+      Sin incidencias registradas aún. Usa <b>"Registrar punto / tramo (Formulario)"</b> para alimentar este panel y el Reporte FEN.
     </div>`;
     return;
   }
@@ -1421,7 +1421,7 @@ function renderRecordsList() {
 window.zoomRecord = function(id) {
   const rec = state.municipalRecords.find(r => r.id === id);
   if (!rec) return;
-  if (rec.kind === 'polygon' && rec.layer.getBounds) map.fitBounds(rec.layer.getBounds().pad(0.2));
+  if (rec.layer.getBounds) map.fitBounds(rec.layer.getBounds().pad(0.2));
   else if (rec.layer.getLatLng) map.setView(rec.layer.getLatLng(), 16);
   rec.layer.openPopup();
 };
@@ -1960,6 +1960,50 @@ window.closeModal = function(id) { document.getElementById(id).classList.remove(
 function setStatus(msg) { document.getElementById('statusBox').textContent = msg; }
 
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRIw-IV8Tlxe9wxbmUPMVcAbMfJFVoBgTzVDNoUWHcFB7Keicdwi35Q1a9QI8e9gCbWFgOV4P3GoWr9/pub?gid=0&single=true&output=csv";
+const ENFEN_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRIw-IV8Tlxe9wxbmUPMVcAbMfJFVoBgTzVDNoUWHcFB7Keicdwi35Q1a9QI8e9gCbWFgOV4P3GoWr9/pub?gid=59494472&single=true&output=csv";
+
+async function loadEnfenBanner() {
+  if (!ENFEN_SHEET_CSV_URL || ENFEN_SHEET_CSV_URL.includes("PEGA_AQUI")) return;
+  try {
+    const sep = ENFEN_SHEET_CSV_URL.includes('?') ? '&' : '?';
+    const res = await fetch(ENFEN_SHEET_CSV_URL + sep + '_t=' + Date.now());
+    const rows = parseCsvRows(await res.text());
+    if (rows.length < 2) return;
+
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const lastRow = rows[rows.length - 1];
+    const data = {};
+    headers.forEach((h, idx) => { data[h] = lastRow[idx] || ''; });
+
+    if (data.titulo) {
+      document.getElementById('enfenTitle').innerHTML = `<i class="fa-solid fa-cloud-showers-heavy"></i> ${data.titulo}`;
+    }
+    if (data.comunicado || data.fecha) {
+      const linkEl = document.getElementById('enfenLink');
+      linkEl.textContent = `${data.comunicado || 'Comunicado'}${data.fecha ? ' · ' + data.fecha : ''} ↗`;
+      if (data.enlace) linkEl.href = data.enlace;
+    }
+    if (data.resumen) {
+      document.getElementById('enfenSummary').innerHTML = data.resumen;
+    }
+
+    const box = document.getElementById('enfenBannerBox');
+    const nivel = (data.nivel || '').toLowerCase();
+    if (nivel.includes('alerta')) box.style.borderLeftColor = '#dc2626';
+    else if (nivel.includes('vigilancia')) box.style.borderLeftColor = '#f59e0b';
+    else if (nivel.includes('no_activo') || nivel.includes('normal')) box.style.borderLeftColor = '#16a34a';
+
+    const sitrepBox = document.querySelector('#modalSitrep .disclaimer-box');
+    if (sitrepBox && data.resumen) {
+      sitrepBox.innerHTML = sitrepBox.innerHTML.replace(
+        /• <b>Contexto ENFEN.*?<br>/,
+        `• <b>Contexto ENFEN (${data.comunicado || ''} · ${data.fecha || ''}):</b> ${data.resumen}<br>`
+      );
+    }
+  } catch (e) {
+    console.warn('No se pudo leer la pestaña ENFEN:', e);
+  }
+}
 
 function parseCsvRows(csvText) {
   const rows = [];
@@ -1992,6 +2036,9 @@ function addIncidentToMap(item, isExternal = false) {
   const lat = normalizeCoord(item.lat), lng = normalizeCoord(item.lng);
   if (isNaN(lat) || isNaN(lng)) return;
 
+  const latFin = normalizeCoord(item.lat_fin), lngFin = normalizeCoord(item.lng_fin);
+  const isSegment = !isNaN(latFin) && !isNaN(lngFin);
+
   const estVia = item.estado_via || 'Restringida';
   const tp = item.transporte_publico || 'Desviado';
   const hex = estVia === 'Intransitable' ? '#dc2626' : (estVia === 'Restringida' ? '#ea580c' : '#16a34a');
@@ -1999,25 +2046,24 @@ function addIncidentToMap(item, isExternal = false) {
   const id = item.id || ('sheet_' + Math.random().toString(36).slice(2, 9));
   const ciudad = String(item.ciudad || 'TUMBES').toUpperCase();
   const hora = item.fecha_hora ? item.fecha_hora.replace('T', ' ') : 'Reciente';
-  const detalle = `${item.via_referencia || 'Punto reportado'}${item.distrito ? ' (' + item.distrito + ')' : ''}`;
+  const detalle = `${item.via_referencia || (isSegment ? 'Tramo reportado' : 'Punto reportado')}${item.distrito ? ' (' + item.distrito + ')' : ''}`;
 
-  const feat = {
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [lng, lat] },
-    properties: {
-      id, ciudad, distrito: item.distrito || '', via_referencia: item.via_referencia || '',
-      estado_via: estVia, transporte_publico: tp, rutas_afectadas: item.rutas_afectadas || '',
-      reportante: item.reportante || '', fuente: item.fuente || '', fecha_hora: hora, foto_url: item.foto_url || ''
-    }
+  const props = {
+    id, ciudad, distrito: item.distrito || '', via_referencia: item.via_referencia || '',
+    estado_via: estVia, transporte_publico: tp, rutas_afectadas: item.rutas_afectadas || '',
+    reportante: item.reportante || '', fuente: item.fuente || '', fecha_hora: hora,
+    foto_url: item.foto_url || '', info_url: item.info_url || ''
   };
+
+  const infoLinkHtml = item.info_url
+    ? `<br><a href="${item.info_url}" target="_blank" rel="noopener" style="color:#0b4eb8;font-weight:600;">Ver enlace / noticia ↗</a>`
+    : '';
 
   const photoHtml = item.foto_url
     ? `<div style="margin-top:6px;"><a href="${item.foto_url}" target="_blank" rel="noopener"><img src="${item.foto_url}" style="width:100%;max-height:130px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;" alt="Evidencia"></a></div>`
     : '';
 
-  const marker = L.circleMarker([lat, lng], {
-    radius: 7.5, fillColor: hex, color: '#fff', weight: 2, fillOpacity: 1
-  }).bindPopup(`
+  const popupHtml = `
     <div style="min-width:210px;font-size:11.5px;line-height:1.4;">
       <strong style="color:#092a65;">${detalle}</strong><br>
       <span style="display:inline-block;margin:3px 0;padding:1px 6px;border-radius:4px;background:${hex};color:#fff;font-weight:600;font-size:10px;">Vía: ${estVia}</span>
@@ -2026,23 +2072,45 @@ function addIncidentToMap(item, isExternal = false) {
       <b>Rutas afectadas:</b> ${item.rutas_afectadas || 'No especificada'}<br>
       <b>Reporta:</b> ${item.reportante || 'Equipo DFPM'}<br>
       <b>Fuente:</b> <i>${item.fuente || 'Verificación'}</i> · ${hora}
+      ${infoLinkHtml}
       ${photoHtml}
     </div>
-  `).addTo(pointsGroup);
+  `;
+
+  let feat, layer;
+  if (isSegment) {
+    feat = {
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: [[lng, lat], [lngFin, latFin]] },
+      properties: props
+    };
+    layer = L.polyline([[lat, lng], [latFin, lngFin]], {
+      color: hex, weight: 5, opacity: 0.95
+    }).bindPopup(popupHtml).addTo(pointsGroup);
+  } else {
+    feat = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+      properties: props
+    };
+    layer = L.circleMarker([lat, lng], {
+      radius: 7.5, fillColor: hex, color: '#fff', weight: 2, fillOpacity: 1
+    }).bindPopup(popupHtml).addTo(pointsGroup);
+  }
 
   state.municipalRecords.push({
-    id, kind: 'point', ciudad, tipo: estVia, transporte_publico: tp,
+    id, kind: isSegment ? 'line' : 'point', ciudad, tipo: estVia, transporte_publico: tp,
     rutas_afectadas: item.rutas_afectadas || '', reportante: item.reportante || '',
     fuente: `${item.reportante || ''} (${item.fuente || ''})`, detalle, hora,
-    badgeClass: badge, badgeText: `${estVia} · TP ${tp}`, fromForm: true, feature: feat, layer: marker
+    badgeClass: badge, badgeText: `${isSegment ? 'Tramo · ' : ''}${estVia} · TP ${tp}`, fromForm: true, feature: feat, layer
   });
 }
 
 async function loadFormIncidents() {
   state.municipalRecords
-    .filter(r => r.kind === 'point' && r.fromForm)
+    .filter(r => r.fromForm)
     .forEach(r => pointsGroup.removeLayer(r.layer));
-  state.municipalRecords = state.municipalRecords.filter(r => !(r.kind === 'point' && r.fromForm));
+  state.municipalRecords = state.municipalRecords.filter(r => !r.fromForm);
 
   const seenKeys = new Set();
 
@@ -2094,6 +2162,7 @@ window.syncFromSheetNow = function() {
 // Arranque
 loadCityData('TUMBES');
 loadFormIncidents();
+loadEnfenBanner();
 </script>
 </body>
 </html>
